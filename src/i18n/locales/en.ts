@@ -1823,6 +1823,12 @@ export default {
 
   knowledge: {
     material: {
+      partial: 'Extraction incomplete. Review the source.',
+      sharedMissing: 'Required source material is missing.',
+      sourceChanged: 'The original question changed after preparation.',
+      imageRegion: 'The image region for this question is unclear.',
+      reviewSource: 'Check the original document.',
+      viewOriginal: 'View original',
       questions: 'Questions',
       answer: 'Answer',
       reference: 'Reference answer: ',

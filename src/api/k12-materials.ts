@@ -11,6 +11,7 @@ export interface MaterialPreparationItem {
   page?: number
   line: number
   reason?: string
+  source_warnings?: string[] | null
   asset_id?: string
   asset_version?: number
 }

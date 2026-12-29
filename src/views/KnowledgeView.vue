@@ -2770,7 +2770,7 @@ defineExpose({ rebuildAll, openUpload, openFilePicker, docs, loadDocs })
                 :pdf="selectedIsPDF"
                 @source="originalPage = $event"
               />
-              <button v-if="selectedIsPDF" type="button" class="hc-resource-action knowledge-page__resource-action" @click="originalPage = 1">View original</button>
+              <button v-if="selectedIsPDF" type="button" class="hc-resource-action knowledge-page__resource-action" @click="originalPage = 1">{{ t('knowledge.material.viewOriginal') }}</button>
               <div
                 v-if="selectedDoc.error_message"
                 class="rounded-lg px-3 py-2 text-sm"

@@ -2,7 +2,7 @@
 import { ChevronRight } from 'lucide-vue-next'
 import { useI18n } from 'vue-i18n'
 import type { MaterialPreparation } from '@/api/k12-materials'
-import { materialPreparationSummary, preparationReason } from './material-preparation'
+import { materialPreparationSummary, preparationReasons } from './material-preparation'
 import MarkdownRenderer from '@/components/chat/MarkdownRenderer.vue'
 defineProps<{ preparation: MaterialPreparation; title: string; pdf: boolean }>()
 const emit = defineEmits<{ source: [page: number] }>()
@@ -20,7 +20,7 @@ const { t } = useI18n()
           <strong v-if="!/^#{1,6}[ \t]+\S/.test(item.answer.trimStart())">{{ t('knowledge.material.answer') }}</strong>
           <MarkdownRenderer :content="item.answer" />
         </div>
-        <p v-if="item.reason">{{ preparationReason(item.reason) }}</p>
+        <p v-for="reason in preparationReasons(item)" :key="reason">{{ reason }}</p>
         <button v-if="pdf" type="button" class="material-preparation__source" @click="emit('source', item.page || 1)">{{ title }}<template v-if="item.page"> · {{ item.page }}</template></button>
         <span v-else class="material-preparation__source">{{ title }}<template v-if="item.line"> · {{ t('knowledge.material.line', { line: item.line }) }}</template></span>
       </div>

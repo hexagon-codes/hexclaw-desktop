@@ -1,5 +1,5 @@
 import { i18n } from '@/i18n'
-import type { MaterialPreparation, MaterialPreparationState } from '@/api/k12-materials'
+import type { MaterialPreparation, MaterialPreparationItem, MaterialPreparationState } from '@/api/k12-materials'
 
 const states: MaterialPreparationState[] = [
   'ready', 'preparing', 'needs_review', 'failed', 'outcome_unknown', 'stopped',
@@ -8,14 +8,26 @@ const states: MaterialPreparationState[] = [
 export function materialPreparationSummary(value?: MaterialPreparation): string {
   if (!value) return ''
   const { t } = i18n.global
-  return states.flatMap((key) => {
+  const parts = states.flatMap((key) => {
     const count = value.counts[key] ?? 0
     if (!count) return []
     return [t('knowledge.material.count', { count, state: t('knowledge.material.' + key) })]
-  }).join(' · ')
+  })
+  // 未生成候选的题目没有可统计的条目，不能用已抽取题数推断整份资料完整。
+  if (value.state === 'needs_review' && value.extraction_complete === false) {
+    parts.unshift(t('knowledge.material.partial'))
+  } else if (value.state !== 'not_prepared' && value.state !== 'ready' && !value.counts[value.state]) {
+    parts.unshift(t('knowledge.material.' + value.state))
+  }
+  return parts.join(' · ')
 }
 
 const reasons = new Map([
+  ['Shared material has unresolved source dependencies', 'sharedMissing'],
+  ['Source question changed after preparation', 'sourceChanged'],
+  ['Source pages contain other questions or answers without reliable image regions', 'imageRegion'],
+  ['Multiple source images require reliable association', 'imageRegion'],
+  ['Source image is unavailable', 'imageIncomplete'],
   ['No independent executable verification', 'noCheck'],
   ['Independent verification evidence is incomplete', 'incomplete'],
   ['Answer asset is no longer available', 'expired'],
@@ -27,9 +39,14 @@ const reasons = new Map([
   ['Material recovery plan is no longer current', 'stale'],
 ])
 
-export function preparationReason(reason: string): string {
-  const key = reasons.get(reason)
-  return key ? i18n.global.t('knowledge.material.' + key) : reason
+export function preparationReasons(item: MaterialPreparationItem): string[] {
+  const messages = new Set<string>()
+  for (const reason of [item.reason, ...(item.source_warnings ?? [])]) {
+    if (!reason?.trim()) continue
+    const key = reasons.get(reason.trim()) ?? 'reviewSource'
+    messages.add(i18n.global.t('knowledge.material.' + key))
+  }
+  return [...messages]
 }
 
 // 只替换题包提取器生成的段首标签，普通文档和原始文件保持不变。

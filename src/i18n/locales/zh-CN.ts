@@ -1801,6 +1801,12 @@ export default {
   // 知识库页
   knowledge: {
     material: {
+      partial: '资料提取不完整，需复核',
+      sharedMissing: '共享材料缺少必要的来源信息',
+      sourceChanged: '准备完成后原题已变化',
+      imageRegion: '无法确定题目对应的图片区域',
+      reviewSource: '请对照原始资料复核',
+      viewOriginal: '查看原文',
       questions: '题目',
       answer: '答案',
       reference: '参考答案：',
