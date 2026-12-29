@@ -1,23 +1,28 @@
 <script setup lang="ts">
 import { ChevronRight } from 'lucide-vue-next'
-import { materialPreparationSummary, type MaterialPreparation } from '@/api/k12-materials'
+import { useI18n } from 'vue-i18n'
+import type { MaterialPreparation } from '@/api/k12-materials'
+import { materialPreparationSummary, preparationReason } from './material-preparation'
 import MarkdownRenderer from '@/components/chat/MarkdownRenderer.vue'
 defineProps<{ preparation: MaterialPreparation; title: string; pdf: boolean }>()
 const emit = defineEmits<{ source: [page: number] }>()
-const labels: Record<string, string> = { ready: 'Ready', preparing: 'Preparing', needs_review: 'Needs review', failed: 'Failed', outcome_unknown: 'Result unknown', stopped: 'Stopped' }
+const { t } = useI18n()
 </script>
 <template>
-  <section class="material-preparation" aria-label="Questions">
-    <h3>Questions</h3>
+  <section class="material-preparation" :aria-label="t('knowledge.material.questions')">
+    <h3>{{ t('knowledge.material.questions') }}</h3>
     <p class="material-preparation__summary">{{ materialPreparationSummary(preparation) }}</p>
     <details v-for="(item, index) in preparation.items ?? []" :key="item.candidate_id" class="material-preparation__question">
-      <summary><ChevronRight :size="14" /><span class="material-preparation__number">{{ index + 1 }}</span><span class="material-preparation__stem">{{ item.stem }}</span><span class="material-preparation__state">{{ labels[item.state] ?? item.state }}</span></summary>
+      <summary><ChevronRight :size="14" /><span class="material-preparation__number">{{ index + 1 }}</span><span class="material-preparation__stem">{{ item.stem }}</span><span class="material-preparation__state">{{ t('knowledge.material.' + item.state) }}</span></summary>
       <div class="material-preparation__body">
         <MarkdownRenderer :content="item.stem" />
-        <p v-if="item.state === 'ready' && item.answer" class="material-preparation__answer">Answer: {{ item.answer }}</p>
-        <p v-if="item.reason">{{ item.reason }}</p>
+        <div v-if="item.state === 'ready' && item.answer" class="material-preparation__answer">
+          <strong v-if="!/^#{1,6}[ \t]+\S/.test(item.answer.trimStart())">{{ t('knowledge.material.answer') }}</strong>
+          <MarkdownRenderer :content="item.answer" />
+        </div>
+        <p v-if="item.reason">{{ preparationReason(item.reason) }}</p>
         <button v-if="pdf" type="button" class="material-preparation__source" @click="emit('source', item.page || 1)">{{ title }}<template v-if="item.page"> · {{ item.page }}</template></button>
-        <span v-else class="material-preparation__source">{{ title }}<template v-if="item.line"> · Line {{ item.line }}</template></span>
+        <span v-else class="material-preparation__source">{{ title }}<template v-if="item.line"> · {{ t('knowledge.material.line', { line: item.line }) }}</template></span>
       </div>
     </details>
   </section>

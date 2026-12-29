@@ -30,9 +30,3 @@ export function getMaterialPreparations(ids: string[], signal?: AbortSignal) {
 export function getMaterialPreparation(id: string, signal?: AbortSignal) {
   return apiGet<MaterialPreparation>(`/api/k12/materials/${encodeURIComponent(id)}/preparation`, undefined, { signal })
 }
-export function materialPreparationSummary(value?: MaterialPreparation): string {
-  if (!value) return ''
-  const labels: Record<string, string> = { ready: 'ready', preparing: 'preparing', needs_review: 'need review', failed: 'failed', outcome_unknown: 'result unknown', stopped: 'stopped' }
-  return Object.entries(labels).filter(([key]) => (value.counts[key] ?? 0) > 0)
-    .map(([key, label]) => `${value.counts[key]} ${label}`).join(' · ')
-}

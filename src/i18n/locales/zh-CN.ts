@@ -1800,6 +1800,30 @@ export default {
 
   // 知识库页
   knowledge: {
+    material: {
+      questions: '题目',
+      answer: '答案',
+      reference: '参考答案：',
+      line: '第 {line} 行',
+      count: '{count} 道{state}',
+      unavailable: '暂时无法读取题目准备状态',
+      not_prepared: '未准备',
+      ready: '已就绪',
+      preparing: '准备中',
+      needs_review: '待复核',
+      failed: '失败',
+      outcome_unknown: '结果待核实',
+      stopped: '已停止',
+      noCheck: '暂无独立验算方法',
+      incomplete: '独立验算依据不完整',
+      expired: '参考答案已失效',
+      imageIncomplete: '图片信息不完整',
+      reconcile: '等待核实执行结果',
+      unsent: '模型请求尚未发出',
+      noModel: '暂时无法使用模型准备题目',
+      foreground: '优先处理当前对话',
+      stale: '原恢复计划已失效',
+    },
     embedding: {
       inactiveTitle: '语义检索未激活',
       inactiveDesc:

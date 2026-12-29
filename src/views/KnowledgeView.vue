@@ -55,7 +55,8 @@ import HcSettingsDisclosure from '@/components/common/HcSettingsDisclosure.vue'
 import SemanticIndexCard from '@/components/knowledge/SemanticIndexCard.vue'
 import KnowledgeSourceDialog from '@/components/knowledge/KnowledgeSourceDialog.vue'
 import MaterialPreparationPanel from '@/components/knowledge/MaterialPreparationPanel.vue'
-import { getMaterialPreparation, getMaterialPreparations, materialPreparationSummary, type MaterialPreparation } from '@/api/k12-materials'
+import { getMaterialPreparation, getMaterialPreparations, type MaterialPreparation } from '@/api/k12-materials'
+import { materialPreparationSummary, materialPreview } from '@/components/knowledge/material-preparation'
 import { logger } from '@/utils/logger'
 import { formatRelative } from '@/utils/time'
 import { useToast } from '@/composables/useToast'
@@ -395,7 +396,7 @@ const windowedDocs = computed(() => filteredDocs.value.slice(0, visibleDocCount.
 // 准备计数来自服务端当前来源修订，详情与列表共用此投影。
 const preparations = ref<Record<string, MaterialPreparation>>({})
 const preparationListError = ref(false)
-const preparationDetailError = ref('')
+const preparationDetailError = ref(false)
 const loadingPreparation = ref(false)
 const preparationDetail = ref<MaterialPreparation | null>(null)
 const originalPage = ref<number | null>(null)
@@ -449,7 +450,7 @@ async function refreshPreparationDetail(id: string, background = false) {
     loadingPreparation.value = true
     preparationDetail.value = null
   }
-  preparationDetailError.value = ''
+  preparationDetailError.value = false
   try {
     const detail = await getMaterialPreparation(id, request.signal)
     if (request.signal.aborted || scope !== backendScopeKey() || selectedDoc.value?.id !== id) return
@@ -457,7 +458,7 @@ async function refreshPreparationDetail(id: string, background = false) {
     preparations.value = { ...preparations.value, [id]: detail }
   } catch (error) {
     if (request.signal.aborted || scope !== backendScopeKey() || selectedDoc.value?.id !== id) return
-    preparationDetailError.value = 'Question preparation is unavailable.'
+    preparationDetailError.value = true
     logger.warn('[Knowledge] question preparation details unavailable', error)
   } finally {
     if (preparationDetailRequest === request) loadingPreparation.value = false
@@ -2061,7 +2062,7 @@ defineExpose({ rebuildAll, openUpload, openFilePicker, docs, loadDocs })
                           {{ getDocumentRowStatus(doc) }}
                         </span>
                         <span v-if="preparationListError || materialPreparationSummary(preparations[doc.id])" class="knowledge-page__preparation-summary">
-                          {{ preparationListError ? 'Question preparation unavailable' : materialPreparationSummary(preparations[doc.id]) }}
+                          {{ preparationListError ? t('knowledge.material.unavailable') : materialPreparationSummary(preparations[doc.id]) }}
                         </span>
                       </span>
                       <span
@@ -2761,7 +2762,7 @@ defineExpose({ rebuildAll, openUpload, openFilePicker, docs, loadDocs })
                   }}
                 </div>
               </div>
-              <p v-if="preparationDetailError" role="alert" class="text-xs" style="color:var(--hc-error)">{{ preparationDetailError }}</p>
+              <p v-if="preparationDetailError" role="alert" class="text-xs" style="color:var(--hc-error)">{{ t('knowledge.material.unavailable') }}</p>
               <MaterialPreparationPanel
                 v-if="selectedHasQuestions && selectedPreparation"
                 :preparation="selectedPreparation"
@@ -2809,7 +2810,7 @@ defineExpose({ rebuildAll, openUpload, openFilePicker, docs, loadDocs })
                     {{ t('knowledge.retryDocContent') }}
                   </button>
                 </div>
-                <MarkdownRenderer v-else-if="selectedDoc.content" :content="selectedDoc.content" />
+                <MarkdownRenderer v-else-if="selectedDoc.content" :content="materialPreview(selectedDoc.title, selectedDoc.content)" />
                 <template v-else>{{ t('knowledge.emptyContentDetail') }}</template>
               </div>
             </div>
